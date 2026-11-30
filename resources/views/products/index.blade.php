@@ -9,108 +9,120 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 <body class="p-4">
-    <h1 class="text-2xl font-bold mb-5">Tabel Item RunSpike</h1>
-    
-    <button onclick="toggle_modal()" class="bg-blue-500 text-white px-4 py-2 rounded-2xl">+ Tambah Item</button>
-    
+   @include('products.navbar')
+
+    {{-- Pesan sukses & error validasi --}}
+    @if (session('success'))
+        <div class="bg-green-100 text-green-700 p-3 rounded mt-4">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if ($errors->any())
+        <div class="bg-red-100 text-red-700 p-3 rounded mt-4">
+            <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <button onclick="toggle_modal()" class="bg-blue-500 text-white px-4 py-2 rounded-2xl mt-4">+ Tambah Item</button>
+
     <table class="table-auto w-full mt-5">
-    <thead>
-    <tr class="bg-gray-300"> 
-        <th class="border p-2">Nama Item</th>
-        <th class="border p-2">Harga</th> 
-        <th class="border p-2">Stok</th>
-        <th class="border p-2">Deskripsi</th>
-        <th class="border p-2">Aksi</th>
-    </tr>
-    </thead>
-    <tbody>
-        @foreach ($products as $p)
-        <tr>
-           <td class="border p-2">
-            {{ $p->nama_barang }}
-           </td> 
-           <td class="border p-2">Rp. {{ number_format($p->harga, 0, ',', '.') }}
-           </td> 
-           <td class="border p-2">
-            {{ $p->stok }}
-           </td> 
-           <td class="border p-2">
-            {{ $p->deskripsi }}
-           </td> 
-           <td class="border p-2 text-center">
-            <div class="flex items-center justify-center gap-4">
-                <button type="button" onclick='toggle_edit(@json($p))' class="text-green-500 font-medium">
-                    <span class="material-icons">edit</span>
-                </button>
-                <form action="{{ url('/products/' . $p->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus item ini?')">
-                    @csrf
-                    @method('DELETE')
-                    <button onclick="if(confirm('yakin ingin menghaous item ini?')){getElementById('form-delete{{ $p->id}}').submit(); }"type="submit" class="text-red-500 font-medium">
-                        <span class="material-icons">delete</span>
-                    </button>
-                    <form id="form-delete{{ $p ->id}}" action="{{ route('products.destroy',$p->id)}}" method="post" class="hidden">
-                        @csrf
-                        @method('DELETE')
-                    </form>
-                </form>
-            </div>
-           </td>
-        </tr>
-        @endforeach
-    </tbody>
+        <thead>
+            <tr class="bg-gray-300">
+                <th class="border p-2">Nama Item</th>
+                <th class="border p-2">Harga</th>
+                <th class="border p-2">Stok</th>
+                <th class="border p-2">Deskripsi</th>
+                <th class="border p-2">Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($products as $p)
+                <tr>
+                    <td class="border p-2">{{ $p->nama_barang }}</td>
+                    <td class="border p-2">Rp. {{ number_format($p->harga, 0, ',', '.') }}</td>
+                    <td class="border p-2">{{ $p->stok }}</td>
+                    <td class="border p-2">{{ $p->deskripsi }}</td>
+                    <td class="border p-2 text-center">
+                        <div class="flex items-center justify-center gap-4">
+                            <button type="button" onclick='toggle_edit(@json($p))' class="text-green-500 font-medium">
+                                <span class="material-icons">edit</span>
+                            </button>
+
+                            <form action="{{ route('products.destroy', $p->id) }}" method="POST"
+                                  onsubmit="return confirm('Yakin ingin menghapus item ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="text-red-500 font-medium">
+                                    <span class="material-icons">delete</span>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="5" class="border p-4 text-center text-gray-500">Belum ada item.</td>
+                </tr>
+            @endforelse
+        </tbody>
     </table>
 
     <!-- Modal Tambah -->
-    <div id="modal-tambah-item" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
-     <div class="bg-white p-6 rounded-2xl shadow-lg w-96">
-       <h2 class="text-lg font-bold mb-4">Tambah Item Baru</h2>
-       <form action="{{ route('products.store') }}" method="post">
-        @csrf
-        <label for="nama_barang" class="text-sm">Nama Barang</label>
-        <input type="text" id="nama_barang" name="nama_barang" class="w-full border p-2 mb-3 rounded" required>
-        
-        <label for="harga" class="text-sm">Harga</label>
-        <input type="number" id="harga" name="harga" class="w-full border p-2 mb-3 rounded" required>
-        
-        <label for="stok" class="text-sm">Stok</label>
-        <input type="number" id="stok" name="stok" class="w-full border p-2 mb-3 rounded" required>
-        
-        <label for="deskripsi" class="text-sm">Deskripsi</label>
-        <textarea id="deskripsi" name="deskripsi" class="w-full border p-2 mb-3 rounded"></textarea>
+    <div id="modal-tambah-item" class="fixed inset-0 z-50 bg-black bg-opacity-50 hidden items-center justify-center">
+        <div class="bg-white p-6 rounded-2xl shadow-lg w-96">
+            <h2 class="text-lg font-bold mb-4">Tambah Item Baru</h2>
+            <form action="{{ route('products.store') }}" method="post">
+                @csrf
+                <label for="nama_barang" class="text-sm">Nama Barang</label>
+                <input type="text" id="nama_barang" name="nama_barang" class="w-full border p-2 mb-3 rounded" required>
 
-        <div class="flex justify-end gap-3 mt-2">
-            <button type="button" onclick="toggle_modal()" class="text-gray-500">Batal</button>
-            <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-2xl">Kirim</button>
+                <label for="harga" class="text-sm">Harga</label>
+                <input type="number" id="harga" name="harga" min="0" class="w-full border p-2 mb-3 rounded" required>
+
+                <label for="stok" class="text-sm">Stok</label>
+                <input type="number" id="stok" name="stok" min="0" class="w-full border p-2 mb-3 rounded" required>
+
+                <label for="deskripsi" class="text-sm">Deskripsi</label>
+                <textarea id="deskripsi" name="deskripsi" class="w-full border p-2 mb-3 rounded"></textarea>
+
+                <div class="flex justify-end gap-3 mt-2">
+                    <button type="button" onclick="toggle_modal()" class="text-gray-500">Batal</button>
+                    <button type="submit" class="bg-blue-500 text-white px-4 py-2 rounded-2xl">Kirim</button>
+                </div>
+            </form>
         </div>
-       </form>
-     </div>
     </div>
 
     <!-- Modal Edit -->
-    <div id="modal-edit-item" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
-     <div class="bg-white p-6 rounded-2xl shadow-lg w-96">
-       <h2 class="text-lg font-bold mb-4">Edit Item</h2>
-       <form id="form-edit" method="post">
-        @csrf
-        @method('PUT')
-        <label for="edit_nama_barang" class="text-sm">Nama Barang</label>
-        <input type="text" id="edit_nama_barang" name="nama_barang" class="w-full border p-2 mb-3 rounded" required>
-        
-        <label for="edit_harga" class="text-sm">Harga</label>
-        <input type="number" id="edit_harga" name="harga" class="w-full border p-2 mb-3 rounded" required>
-        
-        <label for="edit_stok" class="text-sm">Stok</label>
-        <input type="number" id="edit_stok" name="stok" class="w-full border p-2 mb-3 rounded" required>
-        
-        <label for="edit_deskripsi" class="text-sm">Deskripsi</label>
-        <textarea name="deskripsi" id="edit_deskripsi" class="w-full border p-2 mb-3 rounded"></textarea>
+    <div id="modal-edit-item" class="fixed inset-0 z-50 bg-black bg-opacity-50 hidden items-center justify-center">
+        <div class="bg-white p-6 rounded-2xl shadow-lg w-96">
+            <h2 class="text-lg font-bold mb-4">Edit Item</h2>
+            <form id="form-edit" method="post">
+                @csrf
+                @method('PUT')
+                <label for="edit_nama_barang" class="text-sm">Nama Barang</label>
+                <input type="text" id="edit_nama_barang" name="nama_barang" class="w-full border p-2 mb-3 rounded" required>
 
-        <div class="flex justify-end gap-3 mt-2">
-            <button type="button" onclick="close_edit()" class="text-gray-500">Batal</button>
-            <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded-2xl">Kirim</button>
+                <label for="edit_harga" class="text-sm">Harga</label>
+                <input type="number" id="edit_harga" name="harga" min="0" class="w-full border p-2 mb-3 rounded" required>
+
+                <label for="edit_stok" class="text-sm">Stok</label>
+                <input type="number" id="edit_stok" name="stok" min="0" class="w-full border p-2 mb-3 rounded" required>
+
+                <label for="edit_deskripsi" class="text-sm">Deskripsi</label>
+                <textarea id="edit_deskripsi" name="deskripsi" class="w-full border p-2 mb-3 rounded"></textarea>
+
+                <div class="flex justify-end gap-3 mt-2">
+                    <button type="button" onclick="close_edit()" class="text-gray-500">Batal</button>
+                    <button type="submit" class="bg-green-500 text-white px-4 py-2 rounded-2xl">Kirim</button>
+                </div>
+            </form>
         </div>
-       </form>
-     </div>
     </div>
 
     <script>
