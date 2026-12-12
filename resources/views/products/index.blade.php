@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 </head>
 <body class="p-4">
-   @include('products.navbar')
+    @include('products.navbar')
 
     {{-- Pesan sukses & error validasi --}}
     @if (session('success'))
@@ -28,7 +28,17 @@
         </div>
     @endif
 
-    <button onclick="toggle_modal()" class="bg-blue-500 text-white px-4 py-2 rounded-2xl mt-4">+ Tambah Item</button>
+    {{-- Tombol aksi --}}
+    <div class="flex items-center gap-2 mt-4">
+        <button onclick="toggle_modal()" class="bg-blue-500 text-white px-4 py-2 rounded-2xl">
+            + Tambah Item
+        </button>
+        <a href="{{ route('products.pdf') }}"
+           class="bg-red-500 text-white px-4 py-2 rounded-2xl font-medium flex items-center gap-1 hover:bg-red-700 transition">
+            <span class="material-icons text-sm">picture_as_pdf</span>
+            Simpan Sebagai PDF
+        </a>
+    </div>
 
     <table class="table-auto w-full mt-5">
         <thead>

@@ -15,12 +15,14 @@
                     Item
                 </a>
 
-                {{-- Menu Transaksi --}}
-                <a href="#"
-                   class="flex items-center gap-1 transition text-gray-500 hover:text-blue-500">
-                    <span class="material-icons text-base">receipt_long</span>
-                    Transaksi
-                </a>
+              {{-- Menu Transaksi --}}
+<a href="{{ route('transactions.index') }}"
+   class="flex items-center gap-1 transition {{ request()->routeIs('transactions.*')
+        ? 'text-blue-500 border-b-2 border-blue-500'
+        : 'text-gray-500 hover:text-blue-500' }}">
+    <span class="material-icons text-base">receipt_long</span>
+    Transaksi
+</a>
             </div>
         </div>
 

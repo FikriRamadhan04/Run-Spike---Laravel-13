@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Product; 
+use App\Models\Product;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
@@ -32,17 +33,17 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //menyimpan data:
-        $request->validate(
-            [
-                'nama_barang' => 'required',
-                'harga' => 'required|numeric',
-                'stok' => 'required|numeric',
-                'deskripsi' => 'required'
-            ]
-        );
-        \App\Models\Product::create($request->all());
-        return redirect()->route('products.index')->with('success','barang berhasil ditambahkan');
+        // menyimpan data
+        $request->validate([
+            'nama_barang' => 'required',
+            'harga'       => 'required|numeric',
+            'stok'        => 'required|numeric',
+            'deskripsi'   => 'required',
+        ]);
+
+        Product::create($request->all());
+
+        return redirect()->route('products.index')->with('success', 'Barang berhasil ditambahkan');
     }
 
     /**
@@ -66,20 +67,20 @@ class ProductController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        // update product
-         $request->validate(
-            [
-                'nama_barang' => 'required',
-                'harga' => 'required|numeric',
-                'stok' => 'required|numeric',
-                'deskripsi' => 'required'
-            ]
-        );
-        //  cari produk berdasarkan ID :
-        $product = \App\Models\Product::findOrFail($id);
+        $request->validate([
+            'nama_barang' => 'required',
+            'harga'       => 'required|numeric',
+            'stok'        => 'required|numeric',
+            'deskripsi'   => 'required',
+        ]);
+
+        // cari produk berdasarkan ID
+        $product = Product::findOrFail($id);
+
         // update
         $product->update($request->all());
-        return redirect()->route('products.index')->with('success','barang berhasil diupdate');
+
+        return redirect()->route('products.index')->with('success', 'Barang berhasil diupdate');
     }
 
     /**
@@ -88,8 +89,25 @@ class ProductController extends Controller
     public function destroy(string $id)
     {
         // hapus data berdasarkan id
-        $product = \App\Models\Product::findOrFail($id);
+        $product = Product::findOrFail($id);
         $product->delete();
-         return redirect()->route('products.index')->with('success','barang berhasil dihapus');
+
+        return redirect()->route('products.index')->with('success', 'Barang berhasil dihapus');
     }
+
+    /**
+     * Download data produk sebagai PDF.
+     * Nama method harus sama dengan yang dipanggil di routes/web.php (exportPdf).
+     */
+        public function exportPdf()
+    {
+        // Ambil semua data products
+        $products = Product::all();
+
+        // Muat view khusus PDF
+       $pdf = Pdf::loadView('products.product_pdf', compact('products'))
+          ->setPaper('a4', 'portrait');
+
+        return $pdf->download('Laporan-Data-Product-RunSpike.pdf');
     }
+}
