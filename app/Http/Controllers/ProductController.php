@@ -3,111 +3,66 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        // 1. Ambil semua data produk dari database
-        $products = Product::all();
+        $products = Product::orderBy('nama_barang')->get();
 
-        // 2. Kirim variabel $products ke view (nama variabel di compact harus sama)
         return view('products.index', compact('products'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
         return view('products.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        // menyimpan data
-        $request->validate([
-            'nama_barang' => 'required',
-            'harga'       => 'required|numeric',
-            'stok'        => 'required|numeric',
-            'deskripsi'   => 'required',
+        $data = $request->validate([
+            'nama_barang' => 'required|string|max:255',
+            'harga'       => 'required|integer|min:0',
+            'stok'        => 'required|integer|min:0',
+        ], [
+            'nama_barang.required' => 'Nama barang wajib diisi.',
+            'harga.required'       => 'Harga wajib diisi.',
+            'harga.integer'        => 'Harga harus berupa angka.',
+            'stok.required'        => 'Stok wajib diisi.',
+            'stok.integer'         => 'Stok harus berupa angka.',
         ]);
 
-        Product::create($request->all());
+        Product::create($data);
 
-        return redirect()->route('products.index')->with('success', 'Barang berhasil ditambahkan');
+        return redirect()->route('products.index')
+            ->with('success', 'Barang berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Product $product)
     {
-        //
+        return view('products.edit', compact('product'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Product $product)
     {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'nama_barang' => 'required',
-            'harga'       => 'required|numeric',
-            'stok'        => 'required|numeric',
-            'deskripsi'   => 'required',
+        $data = $request->validate([
+            'nama_barang' => 'required|string|max:255',
+            'harga'       => 'required|integer|min:0',
+            'stok'        => 'required|integer|min:0',
         ]);
 
-        // cari produk berdasarkan ID
-        $product = Product::findOrFail($id);
+        $product->update($data);
 
-        // update
-        $product->update($request->all());
-
-        return redirect()->route('products.index')->with('success', 'Barang berhasil diupdate');
+        return redirect()->route('products.index')
+            ->with('success', 'Barang berhasil diperbarui.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Product $product)
     {
-        // hapus data berdasarkan id
-        $product = Product::findOrFail($id);
         $product->delete();
 
-        return redirect()->route('products.index')->with('success', 'Barang berhasil dihapus');
-    }
-
-    /**
-     * Download data produk sebagai PDF.
-     * Nama method harus sama dengan yang dipanggil di routes/web.php (exportPdf).
-     */
-        public function exportPdf()
-    {
-        // Ambil semua data products
-        $products = Product::all();
-
-        // Muat view khusus PDF
-       $pdf = Pdf::loadView('products.product_pdf', compact('products'))
-          ->setPaper('a4', 'portrait');
-
-        return $pdf->download('Laporan-Data-Product-RunSpike.pdf');
+        return redirect()->route('products.index')
+            ->with('success', 'Barang berhasil dihapus.');
     }
 }

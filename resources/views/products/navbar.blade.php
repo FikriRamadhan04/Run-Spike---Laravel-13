@@ -15,14 +15,23 @@
                     Item
                 </a>
 
-              {{-- Menu Transaksi --}}
-<a href="{{ route('transactions.index') }}"
-   class="flex items-center gap-1 transition {{ request()->routeIs('transactions.*')
-        ? 'text-blue-500 border-b-2 border-blue-500'
-        : 'text-gray-500 hover:text-blue-500' }}">
-    <span class="material-icons text-base">receipt_long</span>
-    Transaksi
-</a>
+                {{-- Menu Transaksi --}}
+                <a href="{{ route('transactions.index') }}"
+                   class="flex items-center gap-1 transition {{ request()->routeIs('transactions.index', 'transactions.store')
+                        ? 'text-blue-500 border-b-2 border-blue-500'
+                        : 'text-gray-500 hover:text-blue-500' }}">
+                    <span class="material-icons text-base">receipt_long</span>
+                    Transaksi
+                </a>
+
+                {{-- Menu Riwayat --}}
+                <a href="{{ route('transactions.history') }}"
+                   class="flex items-center gap-1 transition {{ request()->routeIs('transactions.history')
+                        ? 'text-blue-500 border-b-2 border-blue-500'
+                        : 'text-gray-500 hover:text-blue-500' }}">
+                    <span class="material-icons text-base">history</span>
+                    Riwayat
+                </a>
             </div>
         </div>
 

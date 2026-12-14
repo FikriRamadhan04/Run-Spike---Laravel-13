@@ -14,7 +14,7 @@ class UserSeeder extends Seeder
             ['email' => 'admin@runspike.com'],
             [
                 'name'     => 'Admin RunSpike',
-                'password' => Hash::make('admin123'),
+                'password' => Hash::make(env('ADMIN_PASSWORD') ?: 'admin123'),
             ]
         );
     }
